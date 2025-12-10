@@ -1,0 +1,172 @@
+import java.util.Scanner;
+
+// ------------------------ Customer Class --------------------------
+class Customer {
+    int token;
+    String name;
+    int age;
+    String serviceType;
+
+    public Customer(int token, String name, int age, String serviceType) {
+        this.token = token;
+        this.name = name;
+        this.age = age;
+        this.serviceType = serviceType;
+    }
+}
+
+// ------------------------ Node Class --------------------------
+class Node {
+    Customer data;
+    Node next;
+
+    public Node(Customer data) {
+        this.data = data;
+        this.next = null;
+    }
+}
+
+// ------------------------ Linked List Queue --------------------------
+class CustomerQueue {
+    Node front, rear;
+
+    public CustomerQueue() {
+        front = rear = null;
+    }
+
+    // Add customer to queue
+    void enqueue(Customer customer) {
+        Node newNode = new Node(customer);
+
+        if (rear == null) {  // empty queue
+            front = rear = newNode;
+            return;
+        }
+
+        rear.next = newNode;
+        rear = newNode;
+    }
+
+    // Remove customer from queue
+    Customer dequeue() {
+        if (front == null) {
+            return null;
+        }
+
+        Customer removed = front.data;
+        front = front.next;
+
+        if (front == null)
+            rear = null;
+
+        return removed;
+    }
+
+    // Check if queue empty
+    boolean isEmpty() {
+        return front == null;
+    }
+
+    // Display queue
+    void display() {
+        if (front == null) {
+            System.out.println("Queue is Empty.");
+            return;
+        }
+
+        Node temp = front;
+        System.out.println("\n--- Current Queue ---");
+        while (temp != null) {
+            System.out.println("Token: " + temp.data.token +
+                    " | Name: " + temp.data.name +
+                    " | Age: " + temp.data.age +
+                    " | Service: " + temp.data.serviceType);
+            temp = temp.next;
+        }
+    }
+}
+
+// ------------------------ Bank System --------------------------
+public class BankQueueSystem {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        CustomerQueue normalQueue = new CustomerQueue();
+        CustomerQueue priorityQueue = new CustomerQueue(); // Senior citizens
+
+        int tokenNumber = 1;
+
+        while (true) {
+            System.out.println("\n===== BANK CUSTOMER QUEUE SYSTEM =====");
+            System.out.println("1. Add Customer");
+            System.out.println("2. Serve Customer");
+            System.out.println("3. Display Queue");
+            System.out.println("4. Exit");
+            System.out.print("Choose option: ");
+            int choice = sc.nextInt();
+
+            switch (choice) {
+
+                case 1:
+                    sc.nextLine();
+                    System.out.print("Enter Name: ");
+                    String name = sc.nextLine();
+
+                    System.out.print("Enter Age: ");
+                    int age = sc.nextInt();
+                    sc.nextLine();
+
+                    System.out.print("Service Type (Deposit/Withdraw/Loan): ");
+                    String service = sc.nextLine();
+
+                    Customer newCustomer = new Customer(tokenNumber++, name, age, service);
+
+                    // Senior citizen goes to priority queue
+                    if (age >= 60) {
+                        System.out.println("Added to PRIORITY queue.");
+                        priorityQueue.enqueue(newCustomer);
+                    } else {
+                        System.out.println("Added to NORMAL queue.");
+                        normalQueue.enqueue(newCustomer);
+                    }
+                    break;
+
+                case 2:
+                    Customer servedCustomer = null;
+
+                    // Always serve priority queue first
+                    if (!priorityQueue.isEmpty()) {
+                        servedCustomer = priorityQueue.dequeue();
+                        System.out.println("\nServing PRIORITY Customer:");
+                    } else if (!normalQueue.isEmpty()) {
+                        servedCustomer = normalQueue.dequeue();
+                        System.out.println("\nServing NORMAL Customer:");
+                    }
+
+                    if (servedCustomer != null) {
+                        System.out.println("Token: " + servedCustomer.token);
+                        System.out.println("Name : " + servedCustomer.name);
+                        System.out.println("Service: " + servedCustomer.serviceType);
+                    } else {
+                        System.out.println("No customers in queue.");
+                    }
+                    break;
+
+                case 3:
+                    System.out.println("\nPRIORITY QUEUE:");
+                    priorityQueue.display();
+
+                    System.out.println("\nNORMAL QUEUE:");
+                    normalQueue.display();
+                    break;
+
+                case 4:
+                    System.out.println("Exiting system...");
+                    return;
+
+                default:
+                    System.out.println("Invalid choice. Try again.");
+            }
+        }
+    }
+}
